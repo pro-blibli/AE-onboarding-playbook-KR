@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talon.One — AE Onboarding Playbook — Korea</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+// ─── STATIC DATA ─────────────────────────────────────────────────────────────
+const INDUSTRY_LABELS = {
+  bank:    "Banking",
+  retail:  "Retail",
+  dept:    "Dept. Stores",
+  ecom:    "Pure Player ecom",
+  fintech: "Fintech",
+  b2b:     "B2B",
+};
+
+const VERTICAL_INTEL = {
+  bank:   { usecases:"Loyalty, Gamification, Personalized interest rate", objectives:"KYC completion, first transaction, first repayment, first deposit, transaction boost", diff:"Real-time rule evaluation for interest/rate personalization; secure handling of sensitive financial data; pre/post-transaction triggers (e.g. reward at repayment vs. incentive before deposit)" },
+  retail: { usecases:"Loyalty, Gamification, Promotion, Omnichannel", objectives:"Cross-country, cross-brand, multiple ledgers, marketplace vendors", diff:"Omnichannel consistency across store/online/app; multi-ledger and multi-brand rule management at scale; reliable and performant under high promotional traffic (sales events)" },
+  dept:   { usecases:"Loyalty, Gamification, Personalized promotions, Omnichannel, Private-label card", objectives:"Basket size increase, cross-category purchase, store footfall, card activation/sign-up, seasonal campaign engagement", diff:"Omnichannel sync between in-store POS and digital; real-time promotion stacking/eligibility checks at checkout; reliable performance during peak seasonal load" },
+  ecom:   { usecases:"Loyalty, Gamification, Personalization/recommendation engine, Membership/subscription perks, Flash sales", objectives:"Repeat purchase rate, cart abandonment recovery, reviews/UGC generation, subscription renewal, referral-driven acquisition", diff:"Real-time, pre-transaction triggers (cart-level offers); high performance under flash-sale traffic spikes; secure handling of referral/reward fraud" },
+  fintech:{ usecases:"Loyalty, Gamification, Cashback, Referral programs, Spend-based personalized rewards", objectives:"Card activation, first transaction, deposit/AUM growth, app engagement frequency, cross-sell (insurance, credit, investment)", diff:"Post-transaction real-time cashback calculation; secure, compliant reward processing; reliable performance for high transaction volumes" },
+  b2b:    { usecases:"Loyalty (dealer/partner programs), Gamification (sales incentives), Tiered rewards, Co-op marketing funds", objectives:"Order volume growth, contract renewal, channel partner engagement, upsell/cross-sell, partner onboarding completion", diff:"Reliable performance across complex multi-tier partner hierarchies; secure partner-level data segregation; omnichannel support across partner portals and direct sales tools" },
+};
+
+const DECKS_ALL = [
+  { key:"bank",   label:"Banking",          sub:"Core banking loyalty & promotions", icon:"🏦", url:"https://docs.google.com/presentation/d/1h0cMaKCH5YBKPdNxfp-vB03qcNREhZtmicADtTbjRhQ/edit?slide=id.g33d127f51d0_0_121#slide=id.g33d127f51d0_0_121" },
+  { key:"retail", label:"Retail",           sub:"Omnichannel promotions & loyalty",  icon:"🛍️", url:"https://docs.google.com/presentation/d/1QtqEL9IZSmARUZ7_DWrdxwsPA2HA7D0iyviZOH1ccok/edit?slide=id.g33d127f51d0_0_121#slide=id.g33d127f51d0_0_121" },
+  { key:"dept",   label:"Dept. Stores",     sub:"Multi-category loyalty & promos",   icon:"🏬", url:null },
+  { key:"ecom",   label:"Pure Player ecom", sub:"Digital-native promotions",         icon:"🌐", url:"https://docs.google.com/presentation/d/15qsmBw3JKgnDLJOiVKXEpKhu_vDW7IuUc750rzrSir8/edit?slide=id.g3f10f38a295_0_42#slide=id.g3f10f38a295_0_42" },
+  { key:"fintech",label:"Fintech",          sub:"Embedded finance & rewards",        icon:"💳", url:"https://docs.google.com/presentation/d/1h0cMaKCH5YBKPdNxfp-vB03qcNREhZtmicADtTbjRhQ/edit?slide=id.g33d127f51d0_0_121#slide=id.g33d127f51d0_0_121" },
+  { key:"b2b",    label:"B2B",              sub:"Revenue operations & GTM",          icon:"🏢", url:null },
+];
+
+const PAINS = {
+  bank:   "Manual promotion rules breaking at scale · Slow campaign launches (weeks not hours) · No real-time personalisation · Loyalty points liability not tracked · Compliance on promo T&Cs",
+  retail: "Static discount rules with no personalisation · Campaign launch takes 2-4 weeks · No unified promo logic across online and in-store · Coupon fraud and abuse · Loyalty points fragmented",
+  dept:   "Fragmented loyalty across departments and banners · No cross-sell incentives between categories · Gift card and voucher fraud · Promotions managed per-category with no unified logic",
+  ecom:   "Cart abandonment from irrelevant promotions · Coupon abuse and code sharing at scale · No real-time personalisation at checkout · Promo engine can't keep pace with GMV growth",
+  fintech:"Building loyalty in-house costs 9-12 months engineering time · Rule engine limitations at scale · Multi-currency rewards not supported · Compliance on promo T&Cs",
+  b2b:    "Manual promotion management in spreadsheets · No real-time rule engine for partner incentives · Can't personalise offers by segment · Coupon abuse and fraud · Slow campaign launches",
+};
+
+// ─── KOREA MARKET CONTEXT (fixed) ────────────────────────────────────────────
+const KR = { label:"Korea", flag:"🇰🇷" };
+
+const INDUSTRIES = [
+  { key:"bank",   label:"🏦 Banking" },
+  { key:"retail", label:"🛍️ Retail" },
+  { key:"dept",   label:"🏬 Dept. Stores" },
+  { key:"ecom",   label:"🌐 Pure Player ecom" },
+  { key:"fintech",label:"💳 Fintech" },
+  { key:"b2b",    label:"🏢 B2B" },
+];
+
+// ─── SHARED COMPONENTS ───────────────────────────────────────────────────────
+function Card({label, icon, children, fullWidth}) {
+  return (
+    <div style={{background:"#fff",border:"1px solid #f0f0ee",borderRadius:12,padding:"16px 18px",gridColumn:fullWidth?"1/-1":undefined}}>
+      {label && <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:"0.06em",color:"#aaa",marginBottom:10,display:"flex",alignItems:"center",gap:6}}>{icon&&<span>{icon}</span>}{label}</div>}
+      {children}
+    </div>
+  );
+}
+
+// ─── DISCO PANEL ─────────────────────────────────────────────────────────────
+function DiscoPanel({industry}) {
+  const intel = VERTICAL_INTEL[industry];
+  return (
+    <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
+      <Card label="Vertical intelligence" icon="🎯">
+        <div style={{display:"grid",gridTemplateColumns:"1fr",gap:0,marginTop:4,border:"1px solid #f0f0ee",borderRadius:8,overflow:"hidden"}}>
+          {[
+            {label:"Key use cases",icon:"🧩",value:intel.usecases},
+            {label:"Usual objectives",icon:"🎯",value:intel.objectives},
+            {label:"Talon.One key differentiators",icon:"⚡",value:intel.diff},
+          ].map((row,i,arr) => (
+            <div key={i} style={{display:"grid",gridTemplateColumns:"160px 1fr",borderBottom:i<arr.length-1?"1px solid #f0f0ee":"none"}}>
+              <div style={{padding:"11px 14px",background:"#f8f8f7",borderRight:"1px solid #f0f0ee",display:"flex",alignItems:"flex-start",gap:7}}>
+                <span style={{fontSize:14,marginTop:1}}>{row.icon}</span>
+                <span style={{fontSize:11,fontWeight:600,color:"#1a1a2e",lineHeight:1.4}}>{row.label}</span>
+              </div>
+              <div style={{padding:"11px 14px",fontSize:12,color:"#444",lineHeight:1.7}}>{row.value}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card label="Industry pain points to probe" icon="!">
+        <p style={{fontSize:13,color:"#555",lineHeight:1.7,margin:0}}>{PAINS[industry]}</p>
+      </Card>
+      <Card label="Introduction deck — per vertical" icon="📊">
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginTop:8}}>
+          {DECKS_ALL.map(d => (
+            d.url ? (
+              <a key={d.key} href={d.url} target="_blank" rel="noopener noreferrer"
+                style={{border:d.key===industry?"2px solid #E8472F":"1px solid #ebebea",borderRadius:10,padding:"14px 12px",textAlign:"center",background:d.key===industry?"#fff7f6":"#f8f8f7",cursor:"pointer",textDecoration:"none",display:"block",transition:"border-color 0.15s"}}>
+                <div style={{fontSize:22,marginBottom:5}}>{d.icon}</div>
+                <div style={{fontSize:12,fontWeight:600,color:d.key===industry?"#E8472F":"#1a1a2e"}}>{d.label}</div>
+                <div style={{fontSize:10,color:"#999",marginTop:2,lineHeight:1.4}}>{d.sub}</div>
+                <div style={{fontSize:10,color:d.key===industry?"#E8472F":"#534AB7",marginTop:5}}>↗ Open in Drive</div>
+              </a>
+            ) : (
+              <div key={d.key}
+                style={{border:d.key===industry?"2px solid #E8472F":"1px solid #ebebea",borderRadius:10,padding:"14px 12px",textAlign:"center",background:d.key===industry?"#fff7f6":"#f8f8f7"}}>
+                <div style={{fontSize:22,marginBottom:5}}>{d.icon}</div>
+                <div style={{fontSize:12,fontWeight:600,color:d.key===industry?"#E8472F":"#1a1a2e"}}>{d.label}</div>
+                <div style={{fontSize:10,color:"#999",marginTop:2,lineHeight:1.4}}>{d.sub}</div>
+                <div style={{fontSize:10,color:"#aaa",marginTop:5,fontStyle:"italic"}}>Ask your Talon.One contact</div>
+              </div>
+            )
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [industry, setIndustry] = useState("bank");
+
+  return (
+    <div style={{fontFamily:"'Segoe UI',system-ui,sans-serif",background:"#f5f4f1",minHeight:"100vh",padding:"24px 20px"}}>
+      <div style={{maxWidth:860,margin:"0 auto"}}>
+
+        {/* Header */}
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:16,flexWrap:"wrap",gap:12}}>
+          <div>
+            <div style={{fontSize:11,fontWeight:700,letterSpacing:"0.1em",color:"#E8472F",marginBottom:3}}>TALON.ONE</div>
+            <h1 style={{fontSize:20,fontWeight:700,color:"#1a1a2e",margin:0}}>AE Onboarding Playbook — Korea</h1>
+          </div>
+          <div>
+            <div style={{fontSize:10,color:"#aaa",textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:5}}>Vertical</div>
+            <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+              {INDUSTRIES.map(ind => (
+                <button key={ind.key} onClick={()=>setIndustry(ind.key)}
+                  style={{fontSize:11,padding:"5px 11px",borderRadius:20,border:industry===ind.key?"2px solid #E8472F":"1.5px solid #ddd",background:industry===ind.key?"#fff7f6":"#fff",color:industry===ind.key?"#E8472F":"#555",cursor:"pointer",fontWeight:industry===ind.key?600:400}}>
+                  {ind.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Context banner (Korea fixed) */}
+        <div style={{background:"#fff",border:"1px solid #f0f0ee",borderRadius:10,padding:"10px 14px",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",marginBottom:18}}>
+          <span style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:20,background:"#eeedfe",color:"#3c3489"}}>{INDUSTRY_LABELS[industry]}</span>
+          <span style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:20,background:"#e1f5ee",color:"#085041"}}>{KR.flag} {KR.label}</span>
+          <span style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:20,background:"#faeeda",color:"#633806"}}>Stage: Disco call</span>
+        </div>
+
+        {/* Content */}
+        <div>
+          <div style={{marginBottom:14}}>
+            <h2 style={{fontSize:19,fontWeight:700,color:"#1a1a2e",margin:"0 0 3px",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+              Disco call
+              <span style={{fontSize:14,fontWeight:400,color:"#aaa"}}>— {INDUSTRY_LABELS[industry]} · {KR.label}</span>
+            </h2>
+            <p style={{fontSize:13,color:"#888",margin:0}}>First substantive call — probe pains and present the deck.</p>
+          </div>
+          <DiscoPanel industry={industry}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
